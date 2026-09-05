@@ -1,6 +1,10 @@
 import pandas as pd
 
 
+class DataQualityError(ValueError):
+    """Raised when input data fails a pipeline quality gate."""
+
+
 def transform(df: pd.DataFrame) -> pd.DataFrame:
     """Enrich market data with technical indicators and quality checks."""
     df = df.copy()
@@ -8,9 +12,14 @@ def transform(df: pd.DataFrame) -> pd.DataFrame:
     df = df.sort_values("date").reset_index(drop=True)
 
     # ── Data quality checks ───────────────────────────────────────────────────
-    assert df["close"].isna().sum() == 0,   "Null values found in close price"
-    assert (df["high"] >= df["low"]).all(),  "High must be >= low"
-    assert (df["volume"] > 0).all(),         "Volume must be positive"
+    # These are raised, not asserted: `python -O` strips assert statements
+    # entirely, which would silently disable the whole gate in production.
+    if df["close"].isna().any():
+        raise DataQualityError("Null values found in close price")
+    if not (df["high"] >= df["low"]).all():
+        raise DataQualityError("High must be >= low")
+    if not (df["volume"] > 0).all():
+        raise DataQualityError("Volume must be positive")
 
     # ── Technical indicators ──────────────────────────────────────────────────
     df["daily_return"]   = df["close"].pct_change().round(6)

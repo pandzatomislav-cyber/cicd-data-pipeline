@@ -1,4 +1,6 @@
-pandas
-numpy
-pytest
-pytest-cov
+# Exact pins: an unpinned range lets a compromised or typosquatted release
+# enter the build silently. Regenerate deliberately, never drift accidentally.
+pandas==3.0.5
+numpy==2.4.6
+pytest==9.1.1
+pytest-cov==7.1.0

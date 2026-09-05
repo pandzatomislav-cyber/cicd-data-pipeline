@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+output/
+tests/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.env
+*.pem
+*.key

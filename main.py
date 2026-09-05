@@ -23,7 +23,8 @@ def run(ticker: str = "ACME") -> None:
     load(enriched)
 
     print("\n[STEP 4] Validating output...")
-    assert validate_output(), "Output validation failed"
+    if not validate_output():
+        raise RuntimeError("Output validation failed: no rows in output database")
     print("[VALIDATE] Output database OK")
 
     print("\n" + "=" * 50)
